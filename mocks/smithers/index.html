@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DUET — your tool, doubled</title>
+<style>
+  :root{
+    --bg:#0a0b10;
+    --ink:#f4f2ff;
+    --dim:#8b8aa8;
+    --a:#7c5cff;   /* violet */
+    --b:#22e3b3;   /* mint   */
+    --line:#1e2030;
+    --card:#12131d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 82% -8%, rgba(124,92,255,.28), transparent 60%),
+      radial-gradient(700px 500px at -6% 110%, rgba(34,227,179,.20), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100%;padding:28px;letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  .phone{
+    width:392px;max-width:100%;
+    background:linear-gradient(180deg,#0f1018,#0b0c13);
+    border:1px solid var(--line);
+    border-radius:38px;
+    padding:22px 20px 24px;
+    box-shadow:0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;overflow:hidden;
+  }
+  .phone::before{ /* status notch */
+    content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:96px;height:6px;border-radius:99px;background:#22242f;
+  }
+  .brandrow{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .logo{
+    width:30px;height:30px;border-radius:9px;
+    background:conic-gradient(from 210deg,var(--a),var(--b),var(--a));
+    box-shadow:0 0 22px rgba(124,92,255,.55);position:relative;flex:none;
+  }
+  .logo::after{content:"";position:absolute;inset:8px;border-radius:4px;background:var(--bg)}
+  .wordmark{font-weight:800;font-size:19px;letter-spacing:.02em}
+  .wordmark span{color:var(--b)}
+  .status{margin-left:auto;font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--b);box-shadow:0 0 10px var(--b);animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .pitch{
+    margin:26px 2px 8px;font-size:29px;line-height:1.12;font-weight:800;
+  }
+  .pitch em{font-style:normal;color:transparent;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text}
+  .sub{margin:0 2px 20px;color:var(--dim);font-size:13.5px;line-height:1.5}
+
+  /* the twin panel — "your tool" + "its M2 twin" */
+  .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .twin{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:14px 14px 16px;position:relative;overflow:hidden;min-height:120px;
+  }
+  .twin h4{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);font-weight:700}
+  .twin .big{font-size:15px;font-weight:700;margin-top:10px}
+  .twin .meta{font-size:11.5px;color:var(--dim);margin-top:4px}
+  .twin.mirror{border-color:rgba(34,227,179,.35);background:linear-gradient(180deg,rgba(34,227,179,.06),var(--card))}
+  .badge{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;color:var(--bg);background:var(--b);border-radius:6px;padding:2px 6px}
+  .bars{display:flex;gap:4px;align-items:flex-end;height:34px;margin-top:12px}
+  .bars i{flex:1;background:linear-gradient(180deg,var(--a),transparent);border-radius:3px;opacity:.85}
+  .mirror .bars i{background:linear-gradient(180deg,var(--b),transparent)}
+
+  /* key interaction */
+  .toggle-card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none;
+    transition:border-color .25s;
+  }
+  .toggle-card:hover{border-color:rgba(124,92,255,.5)}
+  .tc-txt{flex:1}
+  .tc-txt b{font-size:14.5px;font-weight:700}
+  .tc-txt p{font-size:11.5px;color:var(--dim);margin-top:2px}
+  .switch{
+    width:60px;height:34px;border-radius:99px;background:#20222e;position:relative;flex:none;
+    transition:background .3s;border:1px solid var(--line);
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#4a4c60;transition:transform .3s,background .3s;box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  body.on .switch{background:linear-gradient(90deg,var(--a),var(--b))}
+  body.on .switch::after{transform:translateX(26px);background:#fff}
+  body.on .twin.mirror{box-shadow:0 0 0 1px var(--b),0 12px 40px rgba(34,227,179,.25)}
+  body.on .twin.mirror .meta{color:var(--b)}
+
+  .foot{margin-top:16px;text-align:center;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="brandrow">
+      <div class="logo"></div>
+      <div class="wordmark">DU<span>E</span>T</div>
+      <div class="status"><span class="dot"></span>M2 · idle</div>
+    </div>
+
+    <h1 class="pitch">The tool you love, <em>plus a twin that runs itself.</em></h1>
+    <p class="sub">Every tool on your machine gets a silent partner on the M2 — it watches, mirrors, and finishes the boring half while you keep working.</p>
+
+    <div class="twins">
+      <div class="twin">
+        <h4>Your tool</h4>
+        <div class="big">Live session</div>
+        <div class="meta">hands on · you drive</div>
+        <div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i></div>
+      </div>
+      <div class="twin mirror">
+        <span class="badge">M2</span>
+        <h4>Its twin</h4>
+        <div class="big">Shadow run</div>
+        <div class="meta" id="twinState">tap to wake</div>
+        <div class="bars"><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:45%"></i><i style="height:75%"></i><i style="height:58%"></i></div>
+      </div>
+    </div>
+
+    <div class="toggle-card" id="toggle">
+      <div class="tc-txt">
+        <b>Summon the twin</b>
+        <p id="tcSub">Hand the repetitive half to your M2</p>
+      </div>
+      <div class="switch"></div>
+    </div>
+
+    <div class="foot">one tool · two hands · zero busywork</div>
+  </div>
+
+<script>
+  var t = document.getElementById('toggle');
+  var state = document.getElementById('twinState');
+  var sub = document.getElementById('tcSub');
+  t.addEventListener('click', function(){
+    var on = document.body.classList.toggle('on');
+    state.textContent = on ? 'in sync · working ahead' : 'tap to wake';
+    sub.textContent   = on ? 'Twin is picking up the slack' : 'Hand the repetitive half to your M2';
+  });
+</script>
+</body>
+</html>
